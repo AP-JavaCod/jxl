@@ -11,6 +11,6 @@ import java.lang.annotation.Target;
 public @interface JXLCell {
 
 	int row();
-	int columen();
+	int column();
 	
 }

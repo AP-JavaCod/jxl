@@ -35,9 +35,9 @@ public class HandlerShell {
 				if(row == null) {
 					row = sheet.createRow(jxlCell.row());
 				}
-				Cell cell = row.getCell(jxlCell.columen());
+				Cell cell = row.getCell(jxlCell.column());
 				if(cell == null) {
-					cell = row.createCell(jxlCell.columen());	
+					cell = row.createCell(jxlCell.column());	
 				}
 				field.setAccessible(true);
 				Object val = field.get(value);
@@ -61,10 +61,10 @@ public class HandlerShell {
 				}
 				switch(jxlRange.direction()) {
 				case ROW:
-					randeRow(sheet, rande, jxlRange.row(), jxlRange.columen());
+					randeRow(sheet, rande, jxlRange.row(), jxlRange.column());
 					break;
 				case COLUMEN:
-					randeColumen(sheet, rande, jxlRange.row(), jxlRange.columen());
+					randeColumen(sheet, rande, jxlRange.row(), jxlRange.column());
 					break;
 				}
 			}

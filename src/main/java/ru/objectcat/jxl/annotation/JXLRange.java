@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
 public @interface JXLRange {
 	
 	int row();
-	int columen();
+	int column();
 	RandeDirection direction();
 
 }
