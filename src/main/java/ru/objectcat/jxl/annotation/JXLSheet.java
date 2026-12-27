@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 @Retention(RUNTIME)
 @Target(TYPE)
-public @interface JSheet {
+public @interface JXLSheet {
 
 	String name();
 	

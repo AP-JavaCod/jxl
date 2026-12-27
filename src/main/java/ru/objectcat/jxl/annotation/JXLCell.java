@@ -8,9 +8,9 @@ import java.lang.annotation.Target;
 
 @Retention(RUNTIME)
 @Target(FIELD)
-public @interface JCell {
-	
+public @interface JXLCell {
+
 	int row();
 	int columen();
-
+	
 }
