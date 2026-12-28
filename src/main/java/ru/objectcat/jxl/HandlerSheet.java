@@ -19,7 +19,7 @@ import ru.objectcat.jxl.annotation.JXLCell;
 import ru.objectcat.jxl.annotation.JXLSheet;
 import ru.objectcat.jxl.annotation.JXLRange;
 
-public class HandlerShell {
+public class HandlerSheet {
 	
 	public static void fillIn(Workbook workbook, Object value) throws IllegalAccessException {
 		Class<?> type = value.getClass();
@@ -31,79 +31,60 @@ public class HandlerShell {
 		for(Field field : type.getDeclaredFields()) {
 			JXLCell jxlCell = field.getAnnotation(JXLCell.class);
 			if(jxlCell != null) {
-				Row row = sheet.getRow(jxlCell.row());
-				if(row == null) {
-					row = sheet.createRow(jxlCell.row());
-				}
-				Cell cell = row.getCell(jxlCell.column());
-				if(cell == null) {
-					cell = row.createCell(jxlCell.column());	
-				}
 				field.setAccessible(true);
 				Object val = field.get(value);
-				addCell(cell, val);
+				addCellValue(sheet, val, jxlCell.row(), jxlCell.column());
 				continue;
 			}
 			JXLRange jxlRange = field.getAnnotation(JXLRange.class);
 			if(jxlRange != null) {
 				field.setAccessible(true);
-				Object val = field.get(value);
-				Collection<Object> rande = new ArrayList<>();
-				if(val.getClass().isArray()) {
-					int l = Array.getLength(val);
-					for(int i = 0; i < l; i++) {
-						rande.add(Array.get(val, i));
-					}
-				}else if(val instanceof Collection col) {
-					rande.addAll(col);
-				}else {
-					throw new ClassCastException("Failed to convert type to rande");
-				}
-				switch(jxlRange.direction()) {
-				case ROW:
-					randeRow(sheet, rande, jxlRange.row(), jxlRange.column());
-					break;
-				case COLUMEN:
-					randeColumen(sheet, rande, jxlRange.row(), jxlRange.column());
-					break;
-				}
+				addRandeValues(sheet, field.get(value), jxlRange);
 			}
 		}
 	}
 	
-	private static void randeRow(Sheet sheet, Collection<? extends Object> rande, int rowPosition, int columenPosition) {
-		Row row = sheet.getRow(rowPosition);
-		if(row == null) {
-			row = sheet.createRow(rowPosition);
-		}
-		int i = columenPosition;
-		for(Object v : rande) {
-			Cell cell = row.getCell(i);
-			if(cell == null) {
-				cell = row.createCell(i);
+	private static void addRandeValues(Sheet sheet, Object value, JXLRange jxlRange) {
+		Collection<Object> rande = new ArrayList<>();
+		if(value.getClass().isArray()) {
+			int l = Array.getLength(value);
+			for(int i = 0; i < l; i++) {
+				rande.add(Array.get(value, i));
 			}
-			addCell(cell, v);
+		}else if(value instanceof Collection collection) {
+			rande.addAll(collection);
+		}else {
+			throw new ClassCastException("Failed to convert type ta rande");
+		}
+		switch(jxlRange.direction()) {
+		case ROW:
+			randeRow(sheet, rande, jxlRange.row(), jxlRange.column());
+			break;
+		case COLUMEN:
+			randeColumen(sheet, rande, jxlRange.row(), jxlRange.column());
+			break;
+		}
+	}
+	
+	private static void randeRow(Sheet sheet, Collection<? extends Object> rande, int row, int columen) {
+		int i = columen;
+		for(Object v : rande) {
+			addCellValue(sheet, v, row, i);
 			i++;
 		}
 	}
 	
-	private static void randeColumen(Sheet sheet, Collection<? extends  Object> rande, int rowPosition, int columenPosition) {
-		int i = rowPosition;
+	private static void randeColumen(Sheet sheet, Collection<? extends  Object> rande, int row, int columen) {
+		int i = row;
 		for(Object v : rande) {
-			Row row = sheet.getRow(i);
-			if(row == null) {
-				row = sheet.createRow(i);
-			}
-			Cell cell = row.getCell(columenPosition);
-			if(cell == null) {
-				cell = row.createCell(columenPosition);
-			}
-			addCell(cell, v);
+			addCellValue(sheet, v, i, columen);
 			i++;
 		}
 	}
 	
-	private static void addCell(Cell cell, Object value) {
+	private static void addCellValue(Sheet sheet, Object value, int rowPosition, int columenPosition) {
+		Row row = getRow(sheet, rowPosition);
+		Cell cell = getCell(row, columenPosition);
 		if(value instanceof String str) {
 			cell.setCellValue(str);
 		}else if(value instanceof Number number) {
@@ -123,6 +104,16 @@ public class HandlerShell {
 		}else {
 			throw new ClassCastException("The date type is not supported by Excel");
 		}
+	}
+	
+	private static Row getRow(Sheet sheet, int index) {
+		Row row = sheet.getRow(index);
+		return row == null ? sheet.createRow(index) : row;
+	}
+	
+	private static Cell getCell(Row row, int index) {
+		Cell cell = row.getCell(index);
+		return  cell == null ? row.createCell(index) : cell;
 	}
 
 }
