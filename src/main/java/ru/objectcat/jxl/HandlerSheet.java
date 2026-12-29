@@ -28,6 +28,11 @@ public class HandlerSheet {
 		if(sheet == null) {
 			sheet = workbook.createSheet(jxlSheel.name());
 		}
+		fillIn(sheet, value);
+	}
+		
+	public static void fillIn(Sheet sheet, Object value) throws IllegalAccessException {
+		Class<?> type = value.getClass();
 		for(Field field : type.getDeclaredFields()) {
 			JXLCell jxlCell = field.getAnnotation(JXLCell.class);
 			if(jxlCell != null) {
@@ -102,7 +107,7 @@ public class HandlerSheet {
 		}else if(value instanceof RichTextString textString) {
 			cell.setCellValue(textString);
 		}else {
-			throw new ClassCastException("The date type is not supported by Excel");
+			throw new ClassCastException("The data type is not supported by Excel");
 		}
 	}
 	
